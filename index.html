@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="飞镖501">
+<meta name="theme-color" content="#0f1923">
+<link rel="manifest" href="manifest.json">
+<title>飞镖501 计分器</title>
+<style>
+  :root {
+    --bg: #0f1923;
+    --card: #1a2733;
+    --card2: #223344;
+    --accent: #e8443a;
+    --green: #2ecc71;
+    --gold: #f5c542;
+    --text: #eef3f8;
+    --muted: #8fa3b5;
+    --radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .hidden { display: none !important; }
+
+  /* ===== 设置页 ===== */
+  #setup { padding: 24px 8px; display: flex; flex-direction: column; gap: 20px; }
+  #setup h1 { font-size: 26px; text-align: center; margin-top: 20px; }
+  #setup h1 span { color: var(--accent); }
+  .setup-section label { display: block; color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  .seg { display: flex; gap: 8px; }
+  .seg button {
+    flex: 1; padding: 12px 0; border: 1px solid var(--card2); border-radius: var(--radius);
+    background: var(--card); color: var(--text); font-size: 17px; font-weight: 600;
+  }
+  .seg button.on { background: var(--accent); border-color: var(--accent); }
+  .name-inputs { display: flex; flex-direction: column; gap: 8px; }
+  .name-inputs input {
+    padding: 12px; border-radius: var(--radius); border: 1px solid var(--card2);
+    background: var(--card); color: var(--text); font-size: 16px; width: 100%;
+  }
+  .big-btn {
+    padding: 16px; border: none; border-radius: var(--radius);
+    background: var(--accent); color: #fff; font-size: 19px; font-weight: 700;
+  }
+
+  /* ===== 游戏页 ===== */
+  #game { display: flex; flex-direction: column; gap: 8px; flex: 1; padding-top: 8px; }
+  .players { display: flex; gap: 8px; }
+  .pcard {
+    flex: 1; background: var(--card); border-radius: var(--radius); padding: 8px 10px;
+    border: 2px solid transparent; text-align: center;
+  }
+  .pcard.active { border-color: var(--accent); background: var(--card2); }
+  .pcard .pname { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pcard .pscore { font-size: 30px; font-weight: 800; line-height: 1.2; }
+  .pcard .pstats { font-size: 11px; color: var(--muted); }
+  .pcard .legs { color: var(--gold); }
+
+  .checkout {
+    background: linear-gradient(135deg, #143322, #1a2733); border: 1px solid #2ecc7144;
+    border-radius: var(--radius); padding: 10px 12px; min-height: 44px;
+  }
+  .checkout .co-title { font-size: 12px; color: var(--green); margin-bottom: 4px; font-weight: 600; }
+  .co-route { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 700; flex-wrap: wrap; margin-bottom: 3px; }
+  .co-route .dart-chip {
+    background: var(--card2); border-radius: 8px; padding: 3px 9px; border: 1px solid #2ecc7133;
+  }
+  .co-route .dart-chip small { color: var(--muted); font-weight: 400; font-size: 11px; margin-left: 3px; }
+  .checkout.none { border-color: var(--card2); background: var(--card); }
+  .checkout.none .co-title { color: var(--muted); }
+
+  .turn-row { display: flex; gap: 8px; align-items: center; }
+  .dart-slots { display: flex; gap: 8px; flex: 1; }
+  .slot {
+    flex: 1; background: var(--card); border-radius: var(--radius); text-align: center;
+    padding: 8px 0; border: 1px dashed var(--card2); min-height: 54px;
+  }
+  .slot.filled { border-style: solid; border-color: var(--muted); }
+  .slot .s-label { font-size: 19px; font-weight: 800; }
+  .slot .s-val { font-size: 12px; color: var(--muted); }
+  .undo-btn {
+    width: 64px; align-self: stretch; border-radius: var(--radius); border: 1px solid var(--card2);
+    background: var(--card); color: var(--muted); font-size: 14px;
+  }
+
+  .msg { text-align: center; font-size: 15px; min-height: 22px; font-weight: 600; }
+  .msg.bust { color: var(--accent); }
+  .msg.win { color: var(--gold); }
+
+  .keypad { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-bottom: 8px; }
+  .mods { display: flex; gap: 6px; }
+  .mods button {
+    flex: 1; padding: 12px 0; border-radius: var(--radius); border: 1px solid var(--card2);
+    background: var(--card); color: var(--text); font-size: 16px; font-weight: 700;
+  }
+  .mods button.on-d { background: #2563a8; border-color: #2563a8; }
+  .mods button.on-t { background: var(--accent); border-color: var(--accent); }
+  .nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .nums button {
+    padding: 13px 0; border-radius: 10px; border: none;
+    background: var(--card2); color: var(--text); font-size: 18px; font-weight: 700;
+  }
+  .nums button:active { background: var(--accent); }
+  .nums button.special { background: #1e4632; }
+  .nums button.miss { background: #3a2a2a; color: var(--muted); }
+  .next-turn {
+    padding: 15px; border: none; border-radius: var(--radius);
+    background: var(--green); color: #072; color: #06331d; font-size: 18px; font-weight: 800;
+  }
+  .footer-row { display: flex; gap: 8px; }
+  .footer-row .ghost {
+    flex: 1; padding: 10px; border-radius: var(--radius); border: 1px solid var(--card2);
+    background: transparent; color: var(--muted); font-size: 14px;
+  }
+
+  /* ===== 统计页 ===== */
+  #statsOverlay {
+    position: fixed; inset: 0; background: var(--bg); z-index: 20; overflow-y: auto;
+    padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 20px);
+  }
+  .stats-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .stats-head h2 { font-size: 20px; }
+  .close-x { background: var(--card); border: none; color: var(--text); font-size: 17px; border-radius: 10px; padding: 6px 14px; }
+  .stats-body { max-width: 480px; margin: 0 auto; }
+  .stat-summary { display: flex; gap: 8px; margin-bottom: 12px; }
+  .stat-summary .sbox { flex: 1; background: var(--card); border-radius: var(--radius); padding: 10px 6px; text-align: center; }
+  .sbox .sv { font-size: 19px; font-weight: 800; }
+  .sbox .sl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .chart-card { background: var(--card); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
+  .chart-card h3 { font-size: 13px; margin-bottom: 10px; color: var(--muted); font-weight: 600; }
+  .tbars { display: flex; align-items: flex-end; gap: 3px; height: 140px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .tbar-w { flex: 0 0 18px; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+  .tbar { width: 12px; background: linear-gradient(to top, #2563a8, #4a90d9); border-radius: 3px 3px 0 0; min-height: 3px; }
+  .tbar.bust { background: linear-gradient(to top, #6b241f, var(--accent)); }
+  .tbar.sel { outline: 2px solid var(--gold); }
+  .tinfo { min-height: 20px; font-size: 13px; color: var(--gold); text-align: center; margin-top: 6px; font-weight: 600; }
+  .legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .hit-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .hit-row .hl { width: 36px; font-size: 13px; font-weight: 700; color: var(--muted); text-align: right; flex-shrink: 0; }
+  .hit-row .hbar { flex: 1; display: flex; height: 16px; border-radius: 4px; overflow: hidden; background: #131f29; }
+  .hbar .seg-s { background: #5a7a94; }
+  .hbar .seg-d { background: #2563a8; }
+  .hbar .seg-t { background: var(--accent); }
+  .hit-row .hc { width: 36px; font-size: 12px; color: var(--muted); flex-shrink: 0; }
+  .danger-btn { width: 100%; padding: 12px; border-radius: var(--radius); border: 1px solid #5a2622; background: none; color: var(--accent); font-size: 14px; }
+
+  /* 胜利遮罩 */
+  #winOverlay {
+    position: fixed; inset: 0; background: #0f1923ee; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px; z-index: 10; text-align: center; padding: 20px;
+  }
+  #winOverlay .trophy { font-size: 64px; }
+  #winOverlay h2 { font-size: 28px; color: var(--gold); }
+  #winOverlay p { color: var(--muted); }
+  #winOverlay .big-btn { width: 80%; }
+  #winOverlay .ghost2 { background: none; border: 1px solid var(--card2); color: var(--muted); padding: 12px; border-radius: var(--radius); width: 80%; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ============ 设置页 ============ -->
+<div id="setup">
+  <h1>🎯 飞镖<span>501</span> 计分器</h1>
+  <div class="setup-section">
+    <label>模式</label>
+    <div class="seg" id="modeSeg">
+      <button data-v="practice" class="on">🎯 单人练习</button>
+      <button data-v="versus">⚔️ 多人对战</button>
+    </div>
+  </div>
+  <div class="setup-section">
+    <label>起始分数</label>
+    <div class="seg" id="scoreSeg">
+      <button data-v="301">301</button>
+      <button data-v="501" class="on">501</button>
+      <button data-v="701">701</button>
+    </div>
+  </div>
+  <div class="setup-section" id="playersSection" style="display:none">
+    <label>玩家人数</label>
+    <div class="seg" id="playerSeg">
+      <button data-v="1">1</button>
+      <button data-v="2" class="on">2</button>
+      <button data-v="3">3</button>
+      <button data-v="4">4</button>
+    </div>
+  </div>
+  <div class="setup-section">
+    <label>玩家名字（可不填）</label>
+    <div class="name-inputs" id="nameInputs"></div>
+  </div>
+  <button class="big-btn" onclick="startGame()">开始比赛</button>
+</div>
+
+<!-- ============ 游戏页 ============ -->
+<div id="game" class="hidden">
+  <div class="players" id="playerCards"></div>
+
+  <div class="checkout none" id="checkoutBox">
+    <div class="co-title" id="coTitle">结束方案</div>
+    <div id="coRoutes"></div>
+  </div>
+
+  <div class="turn-row">
+    <div class="dart-slots" id="dartSlots"></div>
+    <button class="undo-btn" onclick="undo()">↩︎<br>撤销</button>
+  </div>
+
+  <div class="msg" id="msg"></div>
+
+  <div class="keypad" id="keypad">
+    <div class="mods">
+      <button id="modD" onclick="toggleMod('D')">Double ×2</button>
+      <button id="modT" onclick="toggleMod('T')">Triple ×3</button>
+    </div>
+    <div class="nums" id="numGrid"></div>
+    <button class="next-turn hidden" id="nextBtn" onclick="nextTurn()">下一回合 →</button>
+    <div class="footer-row">
+      <button class="ghost" onclick="openStats()">📊 统计</button>
+      <button class="ghost" onclick="confirmRestart()">重新开始</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 统计页 ============ -->
+<div id="statsOverlay" class="hidden">
+  <div class="stats-head">
+    <h2>📊 练习统计</h2>
+    <button class="close-x" onclick="closeStats()">✕ 关闭</button>
+  </div>
+  <div class="stats-body">
+    <div class="stat-summary" id="statSummary"></div>
+    <div class="chart-card">
+      <h3>每回合得分 · 点按柱子查看日期</h3>
+      <div class="tbars" id="turnBars"></div>
+      <div class="tinfo" id="turnInfo"></div>
+    </div>
+    <div class="chart-card">
+      <h3>命中分布 · 看看哪个区强哪个区弱</h3>
+      <div class="legend">
+        <span><i style="background:#5a7a94"></i>单倍</span>
+        <span><i style="background:#2563a8"></i>双倍</span>
+        <span><i style="background:#e8443a"></i>三倍</span>
+      </div>
+      <div id="hitRows"></div>
+    </div>
+    <button class="danger-btn" onclick="clearStats()">清空统计数据</button>
+  </div>
+</div>
+
+<!-- ============ 胜利遮罩 ============ -->
+<div id="winOverlay" class="hidden">
+  <div class="trophy">🏆</div>
+  <h2 id="winName"></h2>
+  <p id="winStats"></p>
+  <button class="big-btn" onclick="rematch()">再来一局</button>
+  <button class="ghost2" onclick="backToSetup()">返回设置</button>
+</div>
+
+<script>
+/* ====================== 结束方案（Checkout）计算 ====================== */
+const THROWS = (() => {
+  const t = [];
+  for (let v = 1; v <= 20; v++) {
+    t.push({ label: String(v),  val: v,     dbl: false });
+    t.push({ label: 'D' + v,    val: 2 * v, dbl: true  });
+    t.push({ label: 'T' + v,    val: 3 * v, dbl: false });
+  }
+  t.push({ label: '25',   val: 25, dbl: false });
+  t.push({ label: 'Bull', val: 50, dbl: true  });
+  return t;
+})();
+
+// 常见职业习惯偏好：数值越小越优先
+const PREF = {};
+['T20','T19','T18','T17','T16','T15','T14','Bull','20','19','18','17','16','25'].forEach((l,i)=>PREF[l]=i);
+const DBL_PREF = {};
+['D20','D16','D18','D12','D10','D8','Bull','D19','D17','D15','D14','D13','D11','D9','D7','D6','D5','D4','D3','D2','D1'].forEach((l,i)=>DBL_PREF[l]=i);
+
+function routeScore(route) {
+  let s = route.length * 1000;
+  for (let i = 0; i < route.length - 1; i++) {
+    s += (PREF[route[i].label] !== undefined) ? PREF[route[i].label] : 50 + (60 - route[i].val);
+  }
+  const last = route[route.length - 1];
+  s += (DBL_PREF[last.label] !== undefined) ? DBL_PREF[last.label] : 40;
+  return s;
+}
+
+function findCheckouts(remaining, dartsLeft, maxRoutes = 3) {
+  if (remaining > 170 || remaining < 2) return [];
+  const doubles = THROWS.filter(t => t.dbl);
+  const routes = [];
+
+  if (dartsLeft >= 1) {
+    for (const d of doubles) if (d.val === remaining) routes.push([d]);
+  }
+  if (dartsLeft >= 2) {
+    for (const a of THROWS) {
+      const rest = remaining - a.val;
+      if (rest < 2) continue;
+      for (const d of doubles) if (d.val === rest) routes.push([a, d]);
+    }
+  }
+  if (dartsLeft >= 3) {
+    for (const a of THROWS) {
+      const r1 = remaining - a.val;
+      if (r1 < 4) continue;
+      for (const b of THROWS) {
+        const r2 = r1 - b.val;
+        if (r2 < 2) continue;
+        // 前两镖按大到小排序，避免 T19+T20 与 T20+T19 重复
+        if (b.val > a.val) continue;
+        for (const d of doubles) if (d.val === r2) routes.push([a, b, d]);
+      }
+    }
+  }
+
+  routes.sort((x, y) => routeScore(x) - routeScore(y));
+  // 去重（相同标签序列）
+  const seen = new Set(), out = [];
+  for (const r of routes) {
+    const key = r.map(t => t.label).join(',');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(r);
+    if (out.length >= maxRoutes) break;
+  }
+  return out;
+}
+
+/* ====================== 游戏状态 ====================== */
+let state = null;
+let history = [];   // 快照栈，支持跨回合撤销
+let mod = null;     // 'D' | 'T' | null
+
+function defaultState(names, startScore, mode) {
+  return {
+    mode: mode || 'versus',
+    startScore,
+    players: names.map(n => ({ name: n, score: startScore, dartsThrown: 0, pointsScored: 0, legs: 0 })),
+    current: 0,
+    turnDarts: [],        // {label, val, dbl}
+    turnStartScore: startScore,
+    finished: false,
+  };
+}
+
+/* ====================== 练习统计（长期保存） ====================== */
+let stats = (() => {
+  try {
+    const d = JSON.parse(localStorage.getItem('darts501_stats'));
+    if (d && d.turns && d.hits) return d;
+  } catch (e) {}
+  return { turns: [], hits: {} };
+})();
+function saveStats() { localStorage.setItem('darts501_stats', JSON.stringify(stats)); }
+function recordHit(hitBase, hitMult) {
+  if (state.mode !== 'practice') return;
+  const h = stats.hits[hitBase] || (stats.hits[hitBase] = { s: 0, d: 0, t: 0 });
+  h[hitMult]++;
+}
+function recordTurn(sum, bust) {
+  if (state.mode !== 'practice') return;
+  stats.turns.push({ v: sum, t: Date.now(), b: bust ? 1 : 0 });
+  if (stats.turns.length > 2000) stats.turns.shift();
+}
+
+function save() { localStorage.setItem('darts501', JSON.stringify({ state, history })); saveStats(); }
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem('darts501'));
+    if (d && d.state && !d.state.finished) { state = d.state; history = d.history || []; return true; }
+  } catch (e) {}
+  return false;
+}
+
+/* ====================== 设置页 ====================== */
+let setupScore = 501, setupPlayers = 2, setupMode = 'practice';
+
+function bindSeg(id, cb) {
+  document.querySelectorAll('#' + id + ' button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      cb(btn.dataset.v);
+    };
+  });
+}
+bindSeg('scoreSeg', v => setupScore = parseInt(v));
+bindSeg('playerSeg', v => { setupPlayers = parseInt(v); renderNameInputs(); });
+bindSeg('modeSeg', v => {
+  setupMode = v;
+  document.getElementById('playersSection').style.display = v === 'practice' ? 'none' : '';
+  renderNameInputs();
+});
+
+function playerCount() { return setupMode === 'practice' ? 1 : setupPlayers; }
+
+function renderNameInputs() {
+  const box = document.getElementById('nameInputs');
+  box.innerHTML = '';
+  for (let i = 0; i < playerCount(); i++) {
+    const inp = document.createElement('input');
+    inp.placeholder = setupMode === 'practice' ? '我' : '玩家 ' + (i + 1);
+    inp.id = 'pname' + i;
+    inp.maxLength = 10;
+    box.appendChild(inp);
+  }
+}
+renderNameInputs();
+
+function startGame() {
+  const names = [];
+  for (let i = 0; i < playerCount(); i++) {
+    const v = document.getElementById('pname' + i).value.trim();
+    names.push(v || (setupMode === 'practice' ? '我' : '玩家' + (i + 1)));
+  }
+  state = defaultState(names, setupScore, setupMode);
+  history = [];
+  document.getElementById('setup').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  render();
+  save();
+}
+
+/* ====================== 键盘 ====================== */
+const grid = document.getElementById('numGrid');
+for (let v = 1; v <= 20; v++) {
+  const b = document.createElement('button');
+  b.textContent = v;
+  b.onclick = () => throwDart(v, false);
+  grid.appendChild(b);
+}
+const b25 = document.createElement('button');
+b25.textContent = '25'; b25.className = 'special';
+b25.onclick = () => throwDart(25, true);
+grid.appendChild(b25);
+const bBull = document.createElement('button');
+bBull.textContent = 'Bull'; bBull.className = 'special';
+bBull.onclick = () => throwDart(50, true);
+grid.appendChild(bBull);
+const bMiss = document.createElement('button');
+bMiss.textContent = '脱靶'; bMiss.className = 'miss'; bMiss.style.gridColumn = 'span 3';
+bMiss.onclick = () => throwDart(0, true);
+grid.appendChild(bMiss);
+
+function toggleMod(m) {
+  mod = (mod === m) ? null : m;
+  document.getElementById('modD').className = mod === 'D' ? 'on-d' : '';
+  document.getElementById('modT').className = mod === 'T' ? 'on-t' : '';
+}
+
+/* ====================== 投镖逻辑 ====================== */
+function throwDart(base, special) {
+  if (!state || state.finished || state.turnDarts.length >= 3) return;
+
+  let label, val, dbl = false, hitBase, hitMult = 's';
+  if (special) {
+    if (base === 0)  { label = '脱靶'; val = 0;  hitBase = 'miss'; }
+    if (base === 25) { label = '25';  val = 25; hitBase = '25'; }
+    if (base === 50) { label = 'Bull'; val = 50; dbl = true; hitBase = '50'; }
+    mod = null; toggleModReset();
+  } else {
+    hitBase = String(base);
+    if (mod === 'D')      { label = 'D' + base; val = base * 2; dbl = true; hitMult = 'd'; }
+    else if (mod === 'T') { label = 'T' + base; val = base * 3; hitMult = 't'; }
+    else                  { label = String(base); val = base; }
+    mod = null; toggleModReset();
+  }
+
+  history.push(JSON.stringify({ state, stats }));
+  if (history.length > 60) history.shift();
+  recordHit(hitBase, hitMult);
+
+  const p = state.players[state.current];
+  state.turnDarts.push({ label, val, dbl });
+  p.dartsThrown++;
+
+  const newScore = p.score - val;
+
+  const turnSum = state.turnDarts.reduce((s, d) => s + d.val, 0);
+
+  if (newScore === 0 && dbl) {
+    // 胜利！
+    p.score = 0;
+    p.pointsScored += val;
+    state.finished = true;
+    recordTurn(turnSum, false);
+    render(); save();
+    showWin(p);
+    return;
+  }
+
+  if (newScore < 0 || newScore === 1 || (newScore === 0 && !dbl)) {
+    // 爆分：本回合作废，分数退回回合开始
+    p.score = state.turnStartScore;
+    setMsg('💥 爆分！分数退回 ' + state.turnStartScore, 'bust');
+    recordTurn(turnSum, true);
+    lockTurn();
+    render(); save();
+    return;
+  }
+
+  p.score = newScore;
+  p.pointsScored += val;
+  if (state.turnDarts.length >= 3) {
+    setMsg('本回合得 ' + turnSum + ' 分', '');
+    recordTurn(turnSum, false);
+    lockTurn();
+  }
+  render(); save();
+}
+
+function toggleModReset() {
+  document.getElementById('modD').className = '';
+  document.getElementById('modT').className = '';
+}
+
+let turnLocked = false;
+function lockTurn() { turnLocked = true; }
+
+function nextTurn() {
+  turnLocked = false;
+  state.turnDarts = [];
+  state.current = (state.current + 1) % state.players.length;
+  state.turnStartScore = state.players[state.current].score;
+  setMsg('', '');
+  render(); save();
+}
+
+function undo() {
+  if (!history.length) return;
+  const snap = JSON.parse(history.pop());
+  if (snap.state) { state = snap.state; if (snap.stats) stats = snap.stats; }
+  else state = snap; // 兼容旧格式快照
+  turnLocked = state.turnDarts.length >= 3;
+  document.getElementById('winOverlay').classList.add('hidden');
+  setMsg('', '');
+  render(); save();
+}
+
+/* ====================== 渲染 ====================== */
+function setMsg(text, cls) {
+  const m = document.getElementById('msg');
+  m.textContent = text;
+  m.className = 'msg ' + cls;
+}
+
+function render() {
+  // 玩家卡片
+  const cards = document.getElementById('playerCards');
+  cards.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'pcard' + (i === state.current && !state.finished ? ' active' : '');
+    const turns = p.dartsThrown / 3;
+    const avg = turns > 0 ? (p.pointsScored / turns).toFixed(1) : '–';
+    div.innerHTML = `
+      <div class="pname">${esc(p.name)}${p.legs ? ' <span class="legs">★' + p.legs + '</span>' : ''}</div>
+      <div class="pscore">${p.score}</div>
+      <div class="pstats">三镖均分 ${avg}</div>`;
+    cards.appendChild(div);
+  });
+
+  // 三支镖槽位
+  const slots = document.getElementById('dartSlots');
+  slots.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const d = state.turnDarts[i];
+    const div = document.createElement('div');
+    div.className = 'slot' + (d ? ' filled' : '');
+    div.innerHTML = d
+      ? `<div class="s-label">${d.label}</div><div class="s-val">${d.val} 分</div>`
+      : `<div class="s-label" style="color:var(--muted)">·</div><div class="s-val">第${i + 1}镖</div>`;
+    slots.appendChild(div);
+  }
+
+  // 结束方案
+  renderCheckout();
+
+  // 下一回合按钮
+  document.getElementById('nextBtn').classList.toggle('hidden', !turnLocked || state.finished);
+}
+
+function renderCheckout() {
+  const box = document.getElementById('coBox') || document.getElementById('checkoutBox');
+  const routesEl = document.getElementById('coRoutes');
+  const title = document.getElementById('coTitle');
+  const p = state.players[state.current];
+  const dartsLeft = 3 - state.turnDarts.length;
+  const remaining = p.score;
+
+  routesEl.innerHTML = '';
+  if (state.finished || turnLocked || dartsLeft === 0) {
+    box.className = 'checkout none';
+    title.textContent = '结束方案';
+    routesEl.innerHTML = '<span style="color:var(--muted);font-size:14px">—</span>';
+    return;
+  }
+
+  const routes = findCheckouts(remaining, dartsLeft);
+  if (!routes.length) {
+    box.className = 'checkout none';
+    title.textContent = remaining > 170 ? '剩余 ' + remaining + ' 分 · 暂无法一轮结束' : '剩余 ' + remaining + ' 分 · 本轮无法结束（先做分）';
+    routesEl.innerHTML = '<span style="color:var(--muted);font-size:14px">继续得分，将剩余分降到 170 以内</span>';
+    return;
+  }
+
+  box.className = 'checkout';
+  title.textContent = '🎯 结束方案（剩 ' + remaining + ' 分 · ' + dartsLeft + ' 镖）';
+  routes.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'co-route';
+    div.innerHTML = r.map(t => `<span class="dart-chip">${t.label}<small>${t.val}分</small></span>`).join('<span style="color:var(--muted)">＋</span>');
+    routesEl.appendChild(div);
+  });
+}
+
+function esc(s) { return s.replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])); }
+
+/* ====================== 胜利 / 重开 ====================== */
+function showWin(p) {
+  p.legs++;
+  const turns = Math.ceil(p.dartsThrown / 3);
+  document.getElementById('winName').textContent =
+    state.mode === 'practice' ? '🎯 练习完成！' : p.name + ' 获胜！';
+  document.getElementById('winStats').textContent =
+    '共用 ' + p.dartsThrown + ' 镖 · 三镖均分 ' + (p.pointsScored / (p.dartsThrown / 3)).toFixed(1);
+  document.getElementById('winOverlay').classList.remove('hidden');
+  save();
+}
+
+function rematch() {
+  const legs = state.players.map(p => p.legs);
+  const names = state.players.map(p => p.name);
+  const startScore = state.startScore;
+  // 输家先手：轮换起手玩家
+  const nextStarter = (state.players.findIndex(p => p.score === 0) + 1) % names.length;
+  state = defaultState(names, startScore, state.mode);
+  state.players.forEach((p, i) => p.legs = legs[i]);
+  state.current = nextStarter;
+  state.turnStartScore = startScore;
+  history = [];
+  turnLocked = false;
+  document.getElementById('winOverlay').classList.add('hidden');
+  setMsg('', '');
+  render(); save();
+}
+
+function backToSetup() {
+  localStorage.removeItem('darts501');
+  location.reload();
+}
+
+function confirmRestart() {
+  if (confirm('确定要放弃当前比赛，重新开始吗？')) backToSetup();
+}
+
+/* ====================== 统计页 ====================== */
+function openStats() { renderStats(); document.getElementById('statsOverlay').classList.remove('hidden'); }
+function closeStats() { document.getElementById('statsOverlay').classList.add('hidden'); }
+function clearStats() {
+  if (!confirm('确定清空所有练习统计数据？此操作不可恢复。')) return;
+  stats = { turns: [], hits: {} };
+  saveStats();
+  renderStats();
+}
+
+function fmtDate(ts) {
+  const d = new Date(ts);
+  const pad = n => String(n).padStart(2, '0');
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+function renderStats() {
+  const turns = stats.turns;
+
+  // 概览
+  const total = turns.reduce((s, x) => s + x.v, 0);
+  const avg = turns.length ? (total / turns.length).toFixed(1) : '–';
+  const best = turns.length ? Math.max(...turns.map(x => x.v)) : '–';
+  document.getElementById('statSummary').innerHTML = `
+    <div class="sbox"><div class="sv">${turns.length}</div><div class="sl">总回合</div></div>
+    <div class="sbox"><div class="sv">${avg}</div><div class="sl">平均/回合</div></div>
+    <div class="sbox"><div class="sv">${best}</div><div class="sl">最高回合</div></div>`;
+
+  // 每回合得分柱形图（最近 300 回合，横向滚动，点按看日期）
+  const barsEl = document.getElementById('turnBars');
+  const infoEl = document.getElementById('turnInfo');
+  barsEl.innerHTML = '';
+  infoEl.textContent = turns.length ? '' : '还没有练习记录，去投几镖吧！';
+  const shown = turns.slice(-300);
+  const offset = turns.length - shown.length;
+  const maxV = Math.max(60, ...shown.map(x => x.v));
+  shown.forEach((t, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'tbar-w';
+    const bar = document.createElement('div');
+    bar.className = 'tbar' + (t.b ? ' bust' : '');
+    bar.style.height = Math.max(3, Math.round(t.v / maxV * 132)) + 'px';
+    wrap.onclick = () => {
+      barsEl.querySelectorAll('.sel').forEach(b => b.classList.remove('sel'));
+      bar.classList.add('sel');
+      infoEl.textContent = '第' + (offset + i + 1) + '回合 · ' + t.v + '分' + (t.b ? '（爆分）' : '') + ' · ' + fmtDate(t.t);
+    };
+    wrap.appendChild(bar);
+    barsEl.appendChild(wrap);
+  });
+  barsEl.scrollLeft = barsEl.scrollWidth; // 默认滚到最新
+
+  // 命中分布
+  const rowsEl = document.getElementById('hitRows');
+  rowsEl.innerHTML = '';
+  const order = [];
+  for (let v = 1; v <= 20; v++) order.push(String(v));
+  order.push('25', '50', 'miss');
+  const labels = { '25': '25', '50': 'Bull', 'miss': '脱靶' };
+  const totals = order.map(k => {
+    const h = stats.hits[k];
+    return h ? h.s + h.d + h.t : 0;
+  });
+  const maxHit = Math.max(1, ...totals);
+  let any = false;
+  order.forEach((k, idx) => {
+    const h = stats.hits[k];
+    const tot = totals[idx];
+    if (!tot) return;
+    any = true;
+    const row = document.createElement('div');
+    row.className = 'hit-row';
+    const wS = h.s / maxHit * 100, wD = h.d / maxHit * 100, wT = h.t / maxHit * 100;
+    row.innerHTML = `
+      <div class="hl">${labels[k] || k}</div>
+      <div class="hbar">
+        <div class="seg-s" style="width:${wS}%"></div>
+        <div class="seg-d" style="width:${wD}%"></div>
+        <div class="seg-t" style="width:${wT}%"></div>
+      </div>
+      <div class="hc">${tot}</div>`;
+    rowsEl.appendChild(row);
+  });
+  if (!any) rowsEl.innerHTML = '<div style="color:var(--muted);font-size:13px">暂无数据</div>';
+}
+
+/* ====================== 启动 ====================== */
+if (load()) {
+  turnLocked = state.turnDarts.length >= 3;
+  document.getElementById('setup').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  render();
+}
+
+// PWA 离线支持（部署到 https 后生效）
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "飞镖501 计分器",
+  "short_name": "飞镖501",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f1923",
+  "theme_color": "#0f1923",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
