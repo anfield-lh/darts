@@ -57,6 +57,10 @@
     padding: 16px; border: none; border-radius: var(--radius);
     background: var(--accent); color: #fff; font-size: 19px; font-weight: 700;
   }
+  .stats-link {
+    padding: 13px; border-radius: var(--radius); border: 1px solid var(--card2);
+    background: var(--card); color: var(--text); font-size: 16px; font-weight: 600;
+  }
 
   /* ===== 游戏页 ===== */
   #game { display: flex; flex-direction: column; gap: 8px; flex: 1; padding-top: 8px; }
@@ -206,6 +210,7 @@
     <div class="name-inputs" id="nameInputs"></div>
   </div>
   <button class="big-btn" onclick="startGame()">开始比赛</button>
+  <button class="stats-link" onclick="openStats()">📊 练习统计</button>
 </div>
 
 <!-- ============ 游戏页 ============ -->
