@@ -61,6 +61,62 @@
     padding: 13px; border-radius: var(--radius); border: 1px solid var(--card2);
     background: var(--card); color: var(--text); font-size: 16px; font-weight: 600;
   }
+  /* 模式卡片 */
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode-card {
+    background: var(--card); border: 2px solid var(--card2); border-radius: var(--radius);
+    padding: 10px 8px; text-align: left; color: var(--text);
+  }
+  .mode-card.on { border-color: var(--accent); background: var(--card2); }
+  .mode-card .mc-t { font-size: 15px; font-weight: 700; }
+  .mode-card .mc-d { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .mode-card .mc-pb { font-size: 11px; color: var(--gold); margin-top: 3px; font-weight: 600; }
+  .num-picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .num-picker button {
+    padding: 10px 0; border-radius: 8px; border: 1px solid var(--card2);
+    background: var(--card); color: var(--text); font-size: 15px; font-weight: 700;
+  }
+  .num-picker button.on { background: var(--accent); border-color: var(--accent); }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  /* 练习模式面板 */
+  .drill-head {
+    background: var(--card); border-radius: var(--radius); padding: 10px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .drill-head .dh-l { font-size: 12px; color: var(--muted); }
+  .drill-head .dh-target { font-size: 34px; font-weight: 800; line-height: 1.1; color: var(--gold); }
+  .drill-head .dh-sub { font-size: 12px; color: var(--muted); }
+  .drill-head .dh-r { text-align: right; }
+  .drill-head .dh-v { font-size: 20px; font-weight: 800; }
+  .prog-wrap { background: var(--card); border-radius: var(--radius); padding: 10px 12px; }
+  .prog-bar { height: 8px; background: #131f29; border-radius: 4px; overflow: hidden; }
+  .prog-bar i { display: block; height: 100%; background: linear-gradient(90deg, #2563a8, var(--green)); border-radius: 4px; transition: width .25s; }
+  .prog-txt { font-size: 11px; color: var(--muted); margin-top: 5px; display: flex; justify-content: space-between; }
+  .pb-line { font-size: 12px; color: var(--gold); }
+  .dots { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #2b3b4a; }
+  .dots i.hit { background: var(--green); }
+  .dots i.miss { background: #5a2622; }
+  .dots i.now { outline: 2px solid var(--gold); }
+
+  /* 破纪录横幅 */
+  .pb-banner {
+    background: linear-gradient(135deg, #4a3a0d, #2a2410); border: 1px solid var(--gold);
+    border-radius: var(--radius); padding: 10px 12px; text-align: center; color: var(--gold);
+    font-weight: 700; font-size: 14px;
+  }
+  /* 建议卡 */
+  .advice { background: var(--card); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; border-left: 3px solid var(--gold); }
+  .advice h3 { font-size: 13px; color: var(--gold); margin-bottom: 8px; }
+  .advice p { font-size: 13px; line-height: 1.6; color: var(--text); margin-bottom: 4px; }
+  .advice p.weak b { color: var(--accent); }
+  .advice p.strong b { color: var(--green); }
+  .pb-list { display: flex; flex-direction: column; gap: 6px; }
+  .pb-item { display: flex; justify-content: space-between; align-items: center; background: #131f29; border-radius: 8px; padding: 8px 10px; }
+  .pb-item .pi-n { font-size: 13px; }
+  .pb-item .pi-v { font-size: 14px; font-weight: 700; color: var(--gold); }
+  .pb-item .pi-d { font-size: 10px; color: var(--muted); }
 
   /* ===== 游戏页 ===== */
   #game { display: flex; flex-direction: column; gap: 8px; flex: 1; padding-top: 8px; }
@@ -182,44 +238,121 @@
 <div id="setup">
   <h1>🎯 飞镖<span>501</span> 计分器</h1>
   <div class="setup-section">
-    <label>模式</label>
-    <div class="seg" id="modeSeg">
-      <button data-v="practice" class="on">🎯 单人练习</button>
-      <button data-v="versus">⚔️ 多人对战</button>
+    <label>选择模式</label>
+    <div class="mode-grid" id="modeGrid"></div>
+  </div>
+
+  <!-- 501 选项 -->
+  <div id="opt-x01">
+    <div class="setup-section">
+      <label>起始分数</label>
+      <div class="seg" id="scoreSeg">
+        <button data-v="301">301</button>
+        <button data-v="501" class="on">501</button>
+        <button data-v="701">701</button>
+      </div>
+    </div>
+    <div class="setup-section">
+      <label>玩法</label>
+      <div class="seg" id="x01Seg">
+        <button data-v="practice" class="on">单人练习</button>
+        <button data-v="versus">多人对战</button>
+      </div>
+    </div>
+    <div class="setup-section" id="playersSection" style="display:none">
+      <label>玩家人数</label>
+      <div class="seg" id="playerSeg">
+        <button data-v="1">1</button>
+        <button data-v="2" class="on">2</button>
+        <button data-v="3">3</button>
+        <button data-v="4">4</button>
+      </div>
+    </div>
+    <div class="setup-section">
+      <label>玩家名字（可不填）</label>
+      <div class="name-inputs" id="nameInputs"></div>
     </div>
   </div>
-  <div class="setup-section">
-    <label>起始分数</label>
-    <div class="seg" id="scoreSeg">
-      <button data-v="301">301</button>
-      <button data-v="501" class="on">501</button>
-      <button data-v="701">701</button>
+
+  <!-- 打钟选项 -->
+  <div id="opt-clock" class="hidden">
+    <div class="setup-section">
+      <label>难度</label>
+      <div class="seg" id="clockSeg">
+        <button data-v="any" class="on">任意</button>
+        <button data-v="d">仅双倍</button>
+        <button data-v="t">仅三倍</button>
+      </div>
+      <div class="hint">从 1 依次打到 20 再打红心，命中才能进入下一个数字。目标：用更少的镖打完一圈。</div>
     </div>
   </div>
-  <div class="setup-section" id="playersSection" style="display:none">
-    <label>玩家人数</label>
-    <div class="seg" id="playerSeg">
-      <button data-v="1">1</button>
-      <button data-v="2" class="on">2</button>
-      <button data-v="3">3</button>
-      <button data-v="4">4</button>
+
+  <!-- 双倍专项选项 -->
+  <div id="opt-doubles" class="hidden">
+    <div class="hint">D1 → D20 → Bull 依次挑战，每个目标 3 镖机会，命中即进入下一个。目标：21 个双倍中命中更多。</div>
+  </div>
+
+  <!-- 区域练习选项 -->
+  <div id="opt-region" class="hidden">
+    <div class="setup-section">
+      <label>选择目标数字（3–4 个）</label>
+      <div class="num-picker" id="regionPicker"></div>
+      <div class="hint" id="regionHint">已选 0 个</div>
+    </div>
+    <div class="setup-section">
+      <label>练习镖数</label>
+      <div class="seg" id="regionDartsSeg">
+        <button data-v="30" class="on">30 镖</button>
+        <button data-v="60">60 镖</button>
+      </div>
     </div>
   </div>
-  <div class="setup-section">
-    <label>玩家名字（可不填）</label>
-    <div class="name-inputs" id="nameInputs"></div>
+
+  <!-- 收官练习选项 -->
+  <div id="opt-checkout" class="hidden">
+    <div class="setup-section">
+      <label>分数范围</label>
+      <div class="seg" id="coRangeSeg">
+        <button data-v="easy" class="on">41–100</button>
+        <button data-v="hard">101–170</button>
+        <button data-v="all">41–170</button>
+      </div>
+      <div class="hint">随机给出剩余分数，用 3 镖收掉（最后一镖必须双倍）。App 会给出推荐路线，练连续收官成功。</div>
+    </div>
   </div>
-  <button class="big-btn" onclick="startGame()">开始比赛</button>
+
+  <button class="big-btn" id="startBtn" onclick="startGame()">开始</button>
   <button class="stats-link" onclick="openStats()">📊 练习统计</button>
 </div>
 
 <!-- ============ 游戏页 ============ -->
 <div id="game" class="hidden">
+  <!-- 501 玩家卡片 -->
   <div class="players" id="playerCards"></div>
-
   <div class="checkout none" id="checkoutBox">
     <div class="co-title" id="coTitle">结束方案</div>
     <div id="coRoutes"></div>
+  </div>
+
+  <!-- 练习模式面板 -->
+  <div id="drillPanel" class="hidden">
+    <div class="drill-head">
+      <div class="dh-l">
+        <div class="dh-sub" id="drillLabel">目标</div>
+        <div class="dh-target" id="drillTarget">–</div>
+      </div>
+      <div class="dh-r">
+        <div class="dh-sub" id="drillMetricLabel">已投</div>
+        <div class="dh-v" id="drillMetric">0</div>
+        <div class="pb-line" id="drillPB"></div>
+      </div>
+    </div>
+    <div class="prog-wrap" style="margin-top:8px">
+      <div class="prog-bar"><i id="drillProg" style="width:0%"></i></div>
+      <div class="prog-txt"><span id="drillProgL">进度</span><span id="drillProgR"></span></div>
+      <div class="dots" id="drillDots"></div>
+    </div>
+    <div class="pb-banner hidden" id="pbBanner" style="margin-top:8px"></div>
   </div>
 
   <div class="turn-row">
@@ -250,6 +383,14 @@
     <button class="close-x" onclick="closeStats()">✕ 关闭</button>
   </div>
   <div class="stats-body">
+    <div class="advice" id="adviceCard">
+      <h3>💡 教练建议</h3>
+      <div id="adviceBody"></div>
+    </div>
+    <div class="chart-card" id="pbCard">
+      <h3>🏆 个人最佳纪录</h3>
+      <div class="pb-list" id="pbList"></div>
+    </div>
     <div class="stat-summary" id="statSummary"></div>
     <div class="chart-card">
       <h3>每回合得分 · 点按柱子查看日期</h3>
@@ -274,8 +415,10 @@
   <div class="trophy">🏆</div>
   <h2 id="winName"></h2>
   <p id="winStats"></p>
-  <button class="big-btn" onclick="rematch()">再来一局</button>
-  <button class="ghost2" onclick="backToSetup()">返回设置</button>
+  <div class="pb-banner hidden" id="winBanner" style="margin:4px 20px"></div>
+  <button class="big-btn" onclick="rematch()">再来一次</button>
+  <button class="ghost2" onclick="openStats()">📊 看统计</button>
+  <button class="ghost2" onclick="backToSetup()">返回主页</button>
 </div>
 
 <script>
@@ -367,19 +510,82 @@ function defaultState(names, startScore, mode) {
   };
 }
 
+/* ====================== 练习模式（打钟/双倍/区域/收官） ====================== */
+function randInt(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+
+function defaultDrill(mode) {
+  const base = { mode, turnDarts: [], finished: false, dartCount: 0, log: [] };
+  if (mode === 'clock') {
+    const seq = [];
+    for (let v = 1; v <= 20; v++) seq.push(v);
+    seq.push('B'); // 红心
+    return Object.assign(base, { diff: setupClockDiff, seq, idx: 0 });
+  }
+  if (mode === 'doubles') {
+    const targets = [];
+    for (let v = 1; v <= 20; v++) targets.push(v);
+    targets.push('B');
+    return Object.assign(base, { targets, tIdx: 0, tDarts: 0, hits: 0, results: [] });
+  }
+  if (mode === 'region') {
+    return Object.assign(base, {
+      picks: setupRegionPicks.slice().sort((a, b) => a - b),
+      dartsTotal: setupRegionDarts, hits: 0, results: []
+    });
+  }
+  if (mode === 'checkout') {
+    const range = setupCoRange;
+    return Object.assign(base, {
+      range, remaining: randCheckoutTarget(range), coStart: 0,
+      attempts: 0, success: 0, streak: 0, bestStreak: 0, coDarts: 0
+    });
+  }
+  return base;
+}
+
+function randCheckoutTarget(range) {
+  // 只取有解的分数
+  let lo = 41, hi = 100;
+  if (range === 'hard') { lo = 101; hi = 170; }
+  else if (range === 'all') { lo = 41; hi = 170; }
+  for (let tries = 0; tries < 50; tries++) {
+    const n = randInt(lo, hi);
+    if (findCheckouts(n, 3).length) return n;
+  }
+  return 40;
+}
+
+// 打钟：判断一镖是否命中当前目标
+function clockHit(d, target, diff) {
+  if (target === 'B') return d.is25 || d.isBull; // 红心目标：25 或 50 都算
+  if (diff === 'any') return d.base === target;
+  if (diff === 'd') return d.base === target && d.mult === 'd';
+  if (diff === 't') return d.base === target && d.mult === 't';
+  return false;
+}
+
 /* ====================== 练习统计（长期保存） ====================== */
 let stats = (() => {
   try {
     const d = JSON.parse(localStorage.getItem('darts501_stats'));
-    if (d && d.turns && d.hits) return d;
+    if (d && d.turns && d.hits) { d.aim = d.aim || {}; d.pb = d.pb || {}; return d; }
   } catch (e) {}
-  return { turns: [], hits: {} };
+  return { turns: [], hits: {}, aim: {}, pb: {} };
 })();
 function saveStats() { localStorage.setItem('darts501_stats', JSON.stringify(stats)); }
+
+// 是否为记录数据的单人练习模式（多人对战不记录）
+function isTracked() { return state && state.mode !== 'versus'; }
+
 function recordHit(hitBase, hitMult) {
-  if (state.mode !== 'practice') return;
+  if (!isTracked()) return;
   const h = stats.hits[hitBase] || (stats.hits[hitBase] = { s: 0, d: 0, t: 0 });
   h[hitMult]++;
+}
+// 记录"瞄准某数字"的命中/未命中（仅打钟、双倍专项，用于教练建议的真实命中率）
+function recordAim(num, hit) {
+  const a = stats.aim[num] || (stats.aim[num] = { att: 0, hit: 0 });
+  a.att++; if (hit) a.hit++;
 }
 function recordTurn(sum, bust) {
   if (state.mode !== 'practice') return;
@@ -397,7 +603,19 @@ function load() {
 }
 
 /* ====================== 设置页 ====================== */
-let setupScore = 501, setupPlayers = 2, setupMode = 'practice';
+let setupScore = 501, setupPlayers = 2, setupX01 = 'practice';
+let setupMode = 'x01';           // x01 | clock | doubles | region | checkout
+let setupClockDiff = 'any';
+let setupRegionPicks = [], setupRegionDarts = 30;
+let setupCoRange = 'easy';
+
+const MODES = [
+  { id: 'x01',      t: '🎯 501 计分', d: '经典 501/301/701，含收官推荐' },
+  { id: 'clock',    t: '🕐 打钟练习', d: '1→20→红心，比谁用镖少', pb: s => s.pb.clock_any },
+  { id: 'doubles',  t: '💥 双倍专项', d: 'D1→D20→Bull，练收官命中', pb: s => s.pb.doubles },
+  { id: 'region',   t: '🎯 区域练习', d: '自选3-4个数字，练稳定落点', pb: s => s.pb.region_30 },
+  { id: 'checkout', t: '🏁 收官练习', d: '随机残局，练3镖收尾', pb: s => s.pb.checkout_easy },
+];
 
 function bindSeg(id, cb) {
   document.querySelectorAll('#' + id + ' button').forEach(btn => {
@@ -410,39 +628,99 @@ function bindSeg(id, cb) {
 }
 bindSeg('scoreSeg', v => setupScore = parseInt(v));
 bindSeg('playerSeg', v => { setupPlayers = parseInt(v); renderNameInputs(); });
-bindSeg('modeSeg', v => {
-  setupMode = v;
+bindSeg('x01Seg', v => {
+  setupX01 = v;
   document.getElementById('playersSection').style.display = v === 'practice' ? 'none' : '';
   renderNameInputs();
 });
+bindSeg('clockSeg', v => setupClockDiff = v);
+bindSeg('regionDartsSeg', v => setupRegionDarts = parseInt(v));
+bindSeg('coRangeSeg', v => setupCoRange = v);
 
-function playerCount() { return setupMode === 'practice' ? 1 : setupPlayers; }
+// 模式卡片
+function renderModeCards() {
+  const grid = document.getElementById('modeGrid');
+  grid.innerHTML = '';
+  MODES.forEach(m => {
+    const pbVal = m.pb ? m.pb(stats) : null;
+    const card = document.createElement('button');
+    card.className = 'mode-card' + (m.id === setupMode ? ' on' : '');
+    card.innerHTML = `<div class="mc-t">${m.t}</div><div class="mc-d">${m.d}</div>` +
+      (pbVal ? `<div class="mc-pb">最佳 ${pbVal.label}</div>` : '');
+    card.onclick = () => { setupMode = m.id; renderModeCards(); showModeOptions(); };
+    grid.appendChild(card);
+  });
+}
+function showModeOptions() {
+  ['x01', 'clock', 'doubles', 'region', 'checkout'].forEach(id => {
+    document.getElementById('opt-' + id).classList.toggle('hidden', id !== setupMode);
+  });
+  const labels = { x01: '开始比赛', clock: '开始打钟', doubles: '开始双倍练习', region: '开始区域练习', checkout: '开始收官练习' };
+  document.getElementById('startBtn').textContent = labels[setupMode];
+}
+
+// 区域数字选择器
+function renderRegionPicker() {
+  const box = document.getElementById('regionPicker');
+  box.innerHTML = '';
+  for (let v = 1; v <= 20; v++) {
+    const b = document.createElement('button');
+    b.textContent = v;
+    if (setupRegionPicks.includes(v)) b.classList.add('on');
+    b.onclick = () => {
+      const i = setupRegionPicks.indexOf(v);
+      if (i >= 0) setupRegionPicks.splice(i, 1);
+      else { if (setupRegionPicks.length >= 4) { alert('最多选 4 个数字'); return; } setupRegionPicks.push(v); }
+      renderRegionPicker();
+      document.getElementById('regionHint').textContent = '已选 ' + setupRegionPicks.length + ' 个' +
+        (setupRegionPicks.length ? '：' + setupRegionPicks.slice().sort((a, b) => a - b).join(' / ') : '');
+    };
+    box.appendChild(b);
+  }
+}
+
+function playerCount() { return setupX01 === 'practice' ? 1 : setupPlayers; }
 
 function renderNameInputs() {
   const box = document.getElementById('nameInputs');
   box.innerHTML = '';
   for (let i = 0; i < playerCount(); i++) {
     const inp = document.createElement('input');
-    inp.placeholder = setupMode === 'practice' ? '我' : '玩家 ' + (i + 1);
+    inp.placeholder = setupX01 === 'practice' ? '我' : '玩家 ' + (i + 1);
     inp.id = 'pname' + i;
     inp.maxLength = 10;
     box.appendChild(inp);
   }
 }
+renderModeCards();
+showModeOptions();
 renderNameInputs();
+renderRegionPicker();
 
-function startGame() {
-  const names = [];
-  for (let i = 0; i < playerCount(); i++) {
-    const v = document.getElementById('pname' + i).value.trim();
-    names.push(v || (setupMode === 'practice' ? '我' : '玩家' + (i + 1)));
-  }
-  state = defaultState(names, setupScore, setupMode);
+function enterGame() {
   history = [];
+  turnLocked = false;
+  setMsg('', '');
   document.getElementById('setup').classList.add('hidden');
   document.getElementById('game').classList.remove('hidden');
-  render();
-  save();
+  render(); save();
+}
+
+function startGame() {
+  if (setupMode === 'x01') {
+    const names = [];
+    for (let i = 0; i < playerCount(); i++) {
+      const v = document.getElementById('pname' + i).value.trim();
+      names.push(v || (setupX01 === 'practice' ? '我' : '玩家' + (i + 1)));
+    }
+    state = defaultState(names, setupScore, setupX01);
+  } else if (setupMode === 'region' && setupRegionPicks.length < 3) {
+    alert('请至少选择 3 个数字');
+    return;
+  } else {
+    state = defaultDrill(setupMode);
+  }
+  enterGame();
 }
 
 /* ====================== 键盘 ====================== */
@@ -473,22 +751,36 @@ function toggleMod(m) {
 }
 
 /* ====================== 投镖逻辑 ====================== */
-function throwDart(base, special) {
-  if (!state || state.finished || state.turnDarts.length >= 3) return;
-
-  let label, val, dbl = false, hitBase, hitMult = 's';
+// 构建标准化的一镖描述
+function buildDart(base, special) {
+  let label, val, dbl = false, hitBase, hitMult = 's', is25 = false, isBull = false, miss = false;
   if (special) {
-    if (base === 0)  { label = '脱靶'; val = 0;  hitBase = 'miss'; }
-    if (base === 25) { label = '25';  val = 25; hitBase = '25'; }
-    if (base === 50) { label = 'Bull'; val = 50; dbl = true; hitBase = '50'; }
-    mod = null; toggleModReset();
+    if (base === 0)  { label = '脱靶'; val = 0;  hitBase = 'miss'; miss = true; }
+    if (base === 25) { label = '25';  val = 25; hitBase = '25'; is25 = true; }
+    if (base === 50) { label = 'Bull'; val = 50; dbl = true; hitBase = '50'; isBull = true; }
+    base = 0;
   } else {
     hitBase = String(base);
     if (mod === 'D')      { label = 'D' + base; val = base * 2; dbl = true; hitMult = 'd'; }
     else if (mod === 'T') { label = 'T' + base; val = base * 3; hitMult = 't'; }
     else                  { label = String(base); val = base; }
-    mod = null; toggleModReset();
   }
+  return { base, mult: hitMult, val, dbl, label, hitBase, is25, isBull, miss };
+}
+
+function throwDart(baseIn, special) {
+  if (!state || state.finished) return;
+  if (state.mode === 'x01' || state.mode === 'practice' || state.mode === 'versus') {
+    if (state.turnDarts.length >= 3) return;
+    return x01Throw(baseIn, special);
+  }
+  return drillThrow(baseIn, special);
+}
+
+function x01Throw(base, special) {
+  const d = buildDart(base, special);
+  const label = d.label, val = d.val, dbl = d.dbl, hitBase = d.hitBase, hitMult = d.mult;
+  mod = null; toggleModReset();
 
   history.push(JSON.stringify({ state, stats }));
   if (history.length > 60) history.shift();
@@ -538,6 +830,114 @@ function toggleModReset() {
   document.getElementById('modT').className = '';
 }
 
+/* ---------- 练习模式投镖 ---------- */
+function drillThrow(base, special) {
+  const d = buildDart(base, special);
+  mod = null; toggleModReset();
+
+  history.push(JSON.stringify({ state, stats }));
+  if (history.length > 60) history.shift();
+
+  // 命中分布（所有练习模式都累积，非脱靶才记）
+  if (!d.miss) recordHit(d.hitBase, d.mult);
+
+  // 滚动显示最近 3 镖
+  state.turnDarts.push(d);
+  if (state.turnDarts.length > 3) state.turnDarts.shift();
+  state.dartCount++;
+
+  if (state.mode === 'clock') drillClock(d);
+  else if (state.mode === 'doubles') drillDoubles(d);
+  else if (state.mode === 'region') drillRegion(d);
+  else if (state.mode === 'checkout') drillCheckout(d);
+
+  render(); save();
+}
+
+function drillClock(d) {
+  const target = state.seq[state.idx];
+  const hit = clockHit(d, target, state.diff);
+  if (typeof target === 'number') recordAim(target, hit); // 红心不计入数字建议
+  if (hit) {
+    state.idx++;
+    if (state.idx >= state.seq.length) {
+      finishDrill();
+    } else {
+      setMsg('命中！下一个目标：' + seqLabel(state.seq[state.idx], state.diff), '');
+    }
+  } else {
+    setMsg('目标：' + seqLabel(target, state.diff) + ' · 继续', '');
+  }
+}
+
+function drillDoubles(d) {
+  const target = state.targets[state.tIdx];
+  const need = target === 'B' ? d.isBull : (d.base === target && d.mult === 'd');
+  if (typeof target === 'number') recordAim(target, need);
+  state.tDarts++;
+  if (need) {
+    state.hits++;
+    state.results[state.tIdx] = 'hit';
+    advanceDouble();
+    setMsg('✅ 命中 ' + dblLabel(target) + '！', '');
+  } else if (state.tDarts >= 3) {
+    state.results[state.tIdx] = 'miss';
+    advanceDouble();
+    setMsg('✗ ' + dblLabel(target) + ' 未中，下一个', 'bust');
+  } else {
+    setMsg('目标 ' + dblLabel(target) + ' · 还剩 ' + (3 - state.tDarts) + ' 镖', '');
+  }
+}
+function advanceDouble() {
+  state.tIdx++;
+  state.tDarts = 0;
+  if (state.tIdx >= state.targets.length) finishDrill();
+}
+
+function drillRegion(d) {
+  const inRegion = !d.miss && state.picks.includes(d.base);
+  state.results.push(inRegion ? 'hit' : 'miss');
+  if (inRegion) state.hits++;
+  if (state.dartCount >= state.dartsTotal) {
+    finishDrill();
+  } else {
+    setMsg((inRegion ? '✅ 命中区域' : '✗ 区域外') + ' · ' + state.hits + '/' + state.dartCount, inRegion ? '' : 'bust');
+  }
+}
+
+function drillCheckout(d) {
+  state.coDarts++;
+  const rem = state.remaining - d.val;
+  if (rem === 0 && d.dbl) {
+    // 收官成功
+    state.success++; state.attempts++;
+    state.streak++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    setMsg('🎯 收掉了！连续 ' + state.streak + ' 次', 'win');
+    nextCheckout();
+  } else if (rem < 2 || (rem === 0 && !d.dbl) || state.coDarts >= 3) {
+    // 失败（爆掉/没双倍收/3镖用完）
+    state.attempts++;
+    state.streak = 0;
+    setMsg('✗ 未收掉，换一题', 'bust');
+    nextCheckout();
+  } else {
+    state.remaining = rem;
+    setMsg('剩 ' + rem + ' 分 · 还有 ' + (3 - state.coDarts) + ' 镖', '');
+  }
+}
+function nextCheckout() {
+  state.remaining = randCheckoutTarget(state.range);
+  state.coDarts = 0;
+  state.turnDarts = [];
+}
+
+function seqLabel(t, diff) {
+  if (t === 'B') return '红心';
+  return (diff === 'd' ? 'D' : diff === 't' ? 'T' : '') + t;
+}
+function dblLabel(t) { return t === 'B' ? 'Bull' : 'D' + t; }
+
 let turnLocked = false;
 function lockTurn() { turnLocked = true; }
 
@@ -568,8 +968,38 @@ function setMsg(text, cls) {
   m.className = 'msg ' + cls;
 }
 
+function isX01() { return state.mode === 'x01' || state.mode === 'practice' || state.mode === 'versus'; }
+
 function render() {
-  // 玩家卡片
+  const x01 = isX01();
+  document.getElementById('playerCards').classList.toggle('hidden', !x01);
+  document.getElementById('checkoutBox').classList.toggle('hidden', !x01);
+  document.getElementById('drillPanel').classList.toggle('hidden', x01);
+
+  if (x01) renderX01();
+  else renderDrill();
+
+  renderDartSlots();
+
+  // 下一回合按钮（仅 x01）
+  document.getElementById('nextBtn').classList.toggle('hidden', !x01 || !turnLocked || state.finished);
+}
+
+function renderDartSlots() {
+  const slots = document.getElementById('dartSlots');
+  slots.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const d = state.turnDarts[i];
+    const div = document.createElement('div');
+    div.className = 'slot' + (d ? ' filled' : '');
+    div.innerHTML = d
+      ? `<div class="s-label">${d.label}</div><div class="s-val">${d.val} 分</div>`
+      : `<div class="s-label" style="color:var(--muted)">·</div><div class="s-val">第${i + 1}镖</div>`;
+    slots.appendChild(div);
+  }
+}
+
+function renderX01() {
   const cards = document.getElementById('playerCards');
   cards.innerHTML = '';
   state.players.forEach((p, i) => {
@@ -583,25 +1013,91 @@ function render() {
       <div class="pstats">三镖均分 ${avg}</div>`;
     cards.appendChild(div);
   });
-
-  // 三支镖槽位
-  const slots = document.getElementById('dartSlots');
-  slots.innerHTML = '';
-  for (let i = 0; i < 3; i++) {
-    const d = state.turnDarts[i];
-    const div = document.createElement('div');
-    div.className = 'slot' + (d ? ' filled' : '');
-    div.innerHTML = d
-      ? `<div class="s-label">${d.label}</div><div class="s-val">${d.val} 分</div>`
-      : `<div class="s-label" style="color:var(--muted)">·</div><div class="s-val">第${i + 1}镖</div>`;
-    slots.appendChild(div);
-  }
-
-  // 结束方案
   renderCheckout();
+}
 
-  // 下一回合按钮
-  document.getElementById('nextBtn').classList.toggle('hidden', !turnLocked || state.finished);
+function renderDrill() {
+  const el = id => document.getElementById(id);
+  el('drillTarget').style.fontSize = '';   // 默认大字号，区域模式会覆盖
+  const setDots = (arr, nowIdx) => {
+    const box = el('drillDots'); box.innerHTML = '';
+    arr.forEach((s, i) => {
+      const dot = document.createElement('i');
+      if (s === 'hit') dot.className = 'hit';
+      else if (s === 'miss') dot.className = 'miss';
+      if (i === nowIdx) dot.classList.add('now');
+      box.appendChild(dot);
+    });
+  };
+
+  if (state.mode === 'clock') {
+    const target = state.seq[state.idx];
+    el('drillLabel').textContent = '当前目标';
+    el('drillTarget').textContent = state.finished ? '✓' : seqLabel(target, state.diff);
+    el('drillMetricLabel').textContent = '已投镖数';
+    el('drillMetric').textContent = state.dartCount;
+    const pb = stats.pb['clock_' + state.diff];
+    el('drillPB').textContent = pb ? '最佳 ' + pb.label : '';
+    const done = state.idx, tot = state.seq.length;
+    el('drillProg').style.width = Math.round(done / tot * 100) + '%';
+    el('drillProgL').textContent = '进度 ' + done + '/' + tot;
+    el('drillProgR').textContent = pb ? '目标 <' + pb.v + ' 镖' : '';
+    const dots = state.seq.map((_, i) => i < state.idx ? 'hit' : '');
+    setDots(dots, state.idx);
+  } else if (state.mode === 'doubles') {
+    const target = state.targets[state.tIdx];
+    el('drillLabel').textContent = '当前双倍';
+    el('drillTarget').textContent = state.finished ? '✓' : dblLabel(target);
+    el('drillMetricLabel').textContent = '已命中';
+    el('drillMetric').textContent = state.hits + '/' + state.targets.length;
+    const pb = stats.pb['doubles'];
+    el('drillPB').textContent = pb ? '最佳 ' + pb.label : '';
+    el('drillProg').style.width = Math.round(state.tIdx / state.targets.length * 100) + '%';
+    el('drillProgL').textContent = '进度 ' + state.tIdx + '/' + state.targets.length;
+    el('drillProgR').textContent = '本目标剩 ' + (3 - state.tDarts) + ' 镖';
+    const dots = state.targets.map((_, i) => state.results[i] || '');
+    setDots(dots, state.tIdx);
+  } else if (state.mode === 'region') {
+    el('drillLabel').textContent = '目标区域';
+    el('drillTarget').textContent = state.picks.join(' ');
+    el('drillTarget').style.fontSize = '22px';
+    el('drillMetricLabel').textContent = '命中/已投';
+    el('drillMetric').textContent = state.hits + '/' + state.dartCount;
+    const pb = stats.pb['region_' + state.dartsTotal];
+    el('drillPB').textContent = pb ? '最佳 ' + pb.label : '';
+    el('drillProg').style.width = Math.round(state.dartCount / state.dartsTotal * 100) + '%';
+    el('drillProgL').textContent = '进度 ' + state.dartCount + '/' + state.dartsTotal + ' 镖';
+    const rate = state.dartCount ? Math.round(state.hits / state.dartCount * 100) : 0;
+    el('drillProgR').textContent = '命中率 ' + rate + '%';
+    setDots(state.results.slice(-40), -1);
+  } else if (state.mode === 'checkout') {
+    el('drillLabel').textContent = '收掉这个分数';
+    el('drillTarget').textContent = state.remaining;
+    el('drillMetricLabel').textContent = '连收 / 最佳';
+    el('drillMetric').textContent = state.streak + ' / ' + state.bestStreak;
+    const pb = stats.pb['checkout_' + state.range];
+    el('drillPB').textContent = pb ? '纪录 ' + pb.label : '';
+    el('drillProgL').textContent = '成功 ' + state.success + '/' + state.attempts;
+    const rate = state.attempts ? Math.round(state.success / state.attempts * 100) : 0;
+    el('drillProg').style.width = rate + '%';
+    el('drillProgR').textContent = '成功率 ' + rate + '%';
+    el('drillDots').innerHTML = '';
+    // 收官推荐路线
+    renderCoRoutes();
+  }
+}
+
+// 收官练习：复用推荐算法显示在 msg 上方（借用 checkoutBox）
+function renderCoRoutes() {
+  const box = document.getElementById('checkoutBox');
+  box.classList.remove('hidden');
+  box.className = 'checkout';
+  const routes = findCheckouts(state.remaining, 3 - state.coDarts);
+  document.getElementById('coTitle').textContent = '💡 推荐路线（剩 ' + state.remaining + ' 分）';
+  const routesEl = document.getElementById('coRoutes');
+  routesEl.innerHTML = routes.length
+    ? routes.map(r => '<div class="co-route">' + r.map(t => `<span class="dart-chip">${t.label}<small>${t.val}分</small></span>`).join('<span style="color:var(--muted)">＋</span>') + '</div>').join('')
+    : '<span style="color:var(--muted);font-size:13px">继续做分</span>';
 }
 
 function renderCheckout() {
@@ -640,6 +1136,61 @@ function renderCheckout() {
 
 function esc(s) { return s.replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])); }
 
+/* ---------- 练习完成 + 破纪录判定 ---------- */
+function finishDrill() {
+  state.finished = true;
+  let pbKey, metric, better, resultText, unit;
+
+  if (state.mode === 'clock') {
+    pbKey = 'clock_' + state.diff;
+    metric = state.dartCount;                 // 越少越好
+    better = (old) => !old || metric < old.v;
+    resultText = '打完一圈用了 ' + metric + ' 镖';
+    unit = metric + '镖';
+  } else if (state.mode === 'doubles') {
+    pbKey = 'doubles';
+    metric = state.hits;                       // 越多越好
+    better = (old) => !old || metric > old.v;
+    resultText = '命中 ' + metric + ' / ' + state.targets.length + ' 个双倍';
+    unit = metric + '/' + state.targets.length;
+  } else if (state.mode === 'region') {
+    pbKey = 'region_' + state.dartsTotal;
+    metric = state.hits;                       // 同镖数下越多越好
+    better = (old) => !old || metric > old.v;
+    resultText = state.dartsTotal + ' 镖命中区域 ' + metric + ' 次（' + Math.round(metric / state.dartsTotal * 100) + '%）';
+    unit = metric + '/' + state.dartsTotal;
+  } else if (state.mode === 'checkout') {
+    pbKey = 'checkout_' + state.range;
+    metric = state.bestStreak;                 // 最长连收
+    better = (old) => !old || metric > old.v;
+    resultText = '收官 ' + state.success + '/' + state.attempts + ' 次 · 最长连收 ' + metric;
+    unit = '连' + metric;
+  }
+
+  const old = stats.pb[pbKey];
+  const isRecord = better(old);
+  if (isRecord && metric > 0) {
+    stats.pb[pbKey] = { v: metric, label: unit, date: Date.now() };
+  }
+
+  const titles = { clock: '🕐 打钟完成！', doubles: '💥 双倍练习完成！', region: '🎯 区域练习完成！', checkout: '🏁 收官练习结束！' };
+  document.getElementById('winName').textContent = titles[state.mode] || '练习完成！';
+  document.getElementById('winStats').textContent = resultText;
+  const banner = document.getElementById('winBanner');
+  if (isRecord && metric > 0 && old) {
+    banner.textContent = '🎉 破纪录！旧纪录 ' + old.label;
+    banner.classList.remove('hidden');
+  } else if (isRecord && metric > 0) {
+    banner.textContent = '🎉 首次记录，已存为个人最佳！';
+    banner.classList.remove('hidden');
+  } else {
+    banner.textContent = '个人最佳：' + (old ? old.label : '—') + '，继续加油！';
+    banner.classList.remove('hidden');
+  }
+  document.getElementById('winOverlay').classList.remove('hidden');
+  save();
+}
+
 /* ====================== 胜利 / 重开 ====================== */
 function showWin(p) {
   p.legs++;
@@ -648,23 +1199,34 @@ function showWin(p) {
     state.mode === 'practice' ? '🎯 练习完成！' : p.name + ' 获胜！';
   document.getElementById('winStats').textContent =
     '共用 ' + p.dartsThrown + ' 镖 · 三镖均分 ' + (p.pointsScored / (p.dartsThrown / 3)).toFixed(1);
+  document.getElementById('winBanner').classList.add('hidden');
   document.getElementById('winOverlay').classList.remove('hidden');
   save();
 }
 
 function rematch() {
-  const legs = state.players.map(p => p.legs);
-  const names = state.players.map(p => p.name);
-  const startScore = state.startScore;
-  // 输家先手：轮换起手玩家
-  const nextStarter = (state.players.findIndex(p => p.score === 0) + 1) % names.length;
-  state = defaultState(names, startScore, state.mode);
-  state.players.forEach((p, i) => p.legs = legs[i]);
-  state.current = nextStarter;
-  state.turnStartScore = startScore;
+  document.getElementById('winOverlay').classList.add('hidden');
+  document.getElementById('winBanner').classList.add('hidden');
   history = [];
   turnLocked = false;
-  document.getElementById('winOverlay').classList.add('hidden');
+
+  if (isX01()) {
+    const legs = state.players.map(p => p.legs);
+    const names = state.players.map(p => p.name);
+    const startScore = state.startScore;
+    const nextStarter = (state.players.findIndex(p => p.score === 0) + 1) % names.length;
+    state = defaultState(names, startScore, state.mode);
+    state.players.forEach((p, i) => p.legs = legs[i]);
+    state.current = nextStarter;
+    state.turnStartScore = startScore;
+  } else {
+    // 用当前练习配置重开一局
+    const m = state.mode;
+    if (m === 'clock') setupClockDiff = state.diff;
+    else if (m === 'region') { setupRegionPicks = state.picks.slice(); setupRegionDarts = state.dartsTotal; }
+    else if (m === 'checkout') setupCoRange = state.range;
+    state = defaultDrill(m);
+  }
   setMsg('', '');
   render(); save();
 }
@@ -694,7 +1256,71 @@ function fmtDate(ts) {
   return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
 }
 
+const PB_NAMES = {
+  clock_any: '🕐 打钟 · 任意', clock_d: '🕐 打钟 · 双倍', clock_t: '🕐 打钟 · 三倍',
+  doubles: '💥 双倍专项',
+  region_30: '🎯 区域 · 30镖', region_60: '🎯 区域 · 60镖',
+  checkout_easy: '🏁 收官 · 41-100', checkout_hard: '🏁 收官 · 101-170', checkout_all: '🏁 收官 · 41-170',
+};
+const PB_UNIT = {
+  clock_any: '镖', clock_d: '镖', clock_t: '镖', doubles: '命中', region_30: '命中', region_60: '命中',
+  checkout_easy: '连收', checkout_hard: '连收', checkout_all: '连收',
+};
+
+function renderAdvice() {
+  const body = document.getElementById('adviceBody');
+  // 用瞄准数据算真实命中率（打钟/双倍专项累积）
+  const rows = [];
+  for (let n = 1; n <= 20; n++) {
+    const a = stats.aim[n];
+    if (a && a.att >= 5) rows.push({ n, rate: a.hit / a.att, att: a.att });
+  }
+  let html = '';
+  if (rows.length >= 3) {
+    rows.sort((x, y) => x.rate - y.rate);
+    const weak = rows.slice(0, 2);
+    const strong = rows[rows.length - 1];
+    html += `<p class="weak">🔴 命中率最低：<b>${weak.map(w => w.n + '（' + Math.round(w.rate * 100) + '%）').join(' 和 ')}</b> —— 建议多练这两个数字！</p>`;
+    html += `<p class="strong">🟢 你的强项：<b>${strong.n}（${Math.round(strong.rate * 100)}%）</b>，保持住！</p>`;
+    html += `<p style="color:var(--muted);font-size:12px;margin-top:6px">数据来自打钟/双倍练习，练得越多建议越准。</p>`;
+  } else {
+    // 数据不足，用命中分布给个粗略提示
+    const hitCounts = [];
+    for (let n = 1; n <= 20; n++) {
+      const h = stats.hits[n];
+      if (h) hitCounts.push({ n, c: h.s + h.d + h.t });
+    }
+    if (hitCounts.length) {
+      hitCounts.sort((a, b) => b.c - a.c);
+      html += `<p>你目前投得最多的是 <b style="color:var(--green)">${hitCounts[0].n}</b>。</p>`;
+    }
+    html += `<p style="color:var(--muted);font-size:12px;margin-top:4px">玩几局 <b>打钟</b> 或 <b>双倍专项</b> 后，我就能算出你每个数字的真实命中率，给出针对性建议 😄</p>`;
+  }
+  body.innerHTML = html;
+}
+
+function renderPBList() {
+  const list = document.getElementById('pbList');
+  const keys = Object.keys(stats.pb || {});
+  if (!keys.length) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px">还没有纪录，去练习模式挑战一下吧！</div>';
+    return;
+  }
+  const order = ['clock_any', 'clock_d', 'clock_t', 'doubles', 'region_30', 'region_60', 'checkout_easy', 'checkout_hard', 'checkout_all'];
+  list.innerHTML = '';
+  order.filter(k => stats.pb[k]).forEach(k => {
+    const pb = stats.pb[k];
+    const item = document.createElement('div');
+    item.className = 'pb-item';
+    item.innerHTML = `<span class="pi-n">${PB_NAMES[k]}</span>
+      <span style="text-align:right"><span class="pi-v">${pb.label}</span><div class="pi-d">${fmtDate(pb.date)}</div></span>`;
+    list.appendChild(item);
+  });
+}
+
 function renderStats() {
+  renderAdvice();
+  renderPBList();
   const turns = stats.turns;
 
   // 概览
