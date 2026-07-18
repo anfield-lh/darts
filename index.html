@@ -119,7 +119,8 @@
   .pb-item .pi-n { font-size: 13px; }
   .pb-item .pi-v { font-size: 14px; font-weight: 700; color: var(--gold); }
   .pb-item .pi-d { font-size: 10px; color: var(--muted); }
-  .rg-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .rg-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .rg-nums { width: 100%; font-size: 11px; color: var(--muted); margin-top: 1px; }
   .rg-l { min-width: 72px; font-size: 13px; font-weight: 700; }
   .rg-l small { display: block; font-size: 10px; font-weight: 400; color: var(--muted); }
   .rg-bar { flex: 1; height: 14px; background: #131f29; border-radius: 4px; overflow: hidden; }
@@ -928,6 +929,16 @@ function drillRegion(d) {
   const inRegion = !d.miss && state.picks.includes(d.base);
   state.results.push(inRegion ? 'hit' : 'miss');
   if (inRegion) state.hits++;
+  // 每一镖实时计入组合统计（中途退出也不丢数据）
+  const rKey = regionKey(state.picks);
+  const rg = stats.regions[rKey] || (stats.regions[rKey] = { att: 0, hit: 0 });
+  rg.att++;
+  rg.last = Date.now();
+  if (inRegion) {
+    rg.hit++;
+    rg.nums = rg.nums || {};
+    rg.nums[d.base] = (rg.nums[d.base] || 0) + 1;
+  }
   if (state.dartCount >= state.dartsTotal) {
     finishDrill();
   } else {
@@ -1189,12 +1200,7 @@ function finishDrill() {
     better = (old) => !old || metric > old.v;
     resultText = state.dartsTotal + ' 镖命中区域 ' + metric + ' 次（' + Math.round(metric / state.dartsTotal * 100) + '%）';
     unit = metric + '/' + state.dartsTotal;
-    // 按数字组合累积命中率（选数字页会显示）
-    const rKey = regionKey(state.picks);
-    const rg = stats.regions[rKey] || (stats.regions[rKey] = { att: 0, hit: 0 });
-    rg.att += state.dartsTotal;
-    rg.hit += metric;
-    rg.last = Date.now();
+    // 组合命中率已在 drillRegion 中逐镖累积
   } else if (state.mode === 'checkout') {
     pbKey = 'checkout_' + state.range;
     metric = state.bestStreak;                 // 最长连收
@@ -1368,10 +1374,16 @@ function renderRegionStats() {
       const pct = r.att ? Math.round(r.hit / r.att * 100) : 0;
       const row = document.createElement('div');
       row.className = 'rg-row';
+      let numsLine = '';
+      if (r.nums) {
+        numsLine = '<div class="rg-nums">' +
+          r.k.split('/').map(n => n + '×' + (r.nums[n] || 0)).join(' · ') +
+          ' · 区域外×' + (r.att - r.hit) + '</div>';
+      }
       row.innerHTML = `
         <div class="rg-l">${r.k}${r.last ? '<small>' + fmtDate(r.last).split(' ')[0] + '</small>' : ''}</div>
         <div class="rg-bar"><i style="width:${pct}%"></i></div>
-        <div class="rg-v"><b>${pct}%</b> · ${r.hit}/${r.att}镖</div>`;
+        <div class="rg-v"><b>${pct}%</b> · ${r.hit}/${r.att}镖</div>` + numsLine;
       rowsEl.appendChild(row);
     });
 }
