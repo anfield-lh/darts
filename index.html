@@ -77,6 +77,8 @@
     background: var(--card); color: var(--text); font-size: 15px; font-weight: 700;
   }
   .num-picker button.on { background: var(--accent); border-color: var(--accent); }
+  .num-picker button small { display: block; font-size: 9px; font-weight: 400; color: var(--muted); line-height: 1; margin-top: 3px; }
+  .num-picker button.on small { color: #ffe9c7; }
   .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
   /* 练习模式面板 */
@@ -295,7 +297,7 @@
   <!-- 区域练习选项 -->
   <div id="opt-region" class="hidden">
     <div class="setup-section">
-      <label>选择目标数字（3–4 个）</label>
+      <label>选择目标数字（2–4 个）· 数字下方是你的历史命中率</label>
       <div class="num-picker" id="regionPicker"></div>
       <div class="hint" id="regionHint">已选 0 个</div>
     </div>
@@ -568,9 +570,9 @@ function clockHit(d, target, diff) {
 let stats = (() => {
   try {
     const d = JSON.parse(localStorage.getItem('darts501_stats'));
-    if (d && d.turns && d.hits) { d.aim = d.aim || {}; d.pb = d.pb || {}; return d; }
+    if (d && d.turns && d.hits) { d.aim = d.aim || {}; d.pb = d.pb || {}; d.regions = d.regions || {}; return d; }
   } catch (e) {}
-  return { turns: [], hits: {}, aim: {}, pb: {} };
+  return { turns: [], hits: {}, aim: {}, pb: {}, regions: {} };
 })();
 function saveStats() { localStorage.setItem('darts501_stats', JSON.stringify(stats)); }
 
@@ -613,7 +615,7 @@ const MODES = [
   { id: 'x01',      t: '🎯 501 计分', d: '经典 501/301/701，含收官推荐' },
   { id: 'clock',    t: '🕐 打钟练习', d: '1→20→红心，比谁用镖少', pb: s => s.pb.clock_any },
   { id: 'doubles',  t: '💥 双倍专项', d: 'D1→D20→Bull，练收官命中', pb: s => s.pb.doubles },
-  { id: 'region',   t: '🎯 区域练习', d: '自选3-4个数字，练稳定落点', pb: s => s.pb.region_30 },
+  { id: 'region',   t: '🎯 区域练习', d: '自选2-4个数字，练稳定落点', pb: s => s.pb.region_30 },
   { id: 'checkout', t: '🏁 收官练习', d: '随机残局，练3镖收尾', pb: s => s.pb.checkout_easy },
 ];
 
@@ -660,23 +662,40 @@ function showModeOptions() {
 }
 
 // 区域数字选择器
+function aimRate(v) {
+  const a = stats.aim[v];
+  return (a && a.att >= 3) ? Math.round(a.hit / a.att * 100) : null;
+}
+function regionKey(picks) { return picks.slice().sort((a, b) => a - b).join('/'); }
+
+function updateRegionHint() {
+  const picks = setupRegionPicks.slice().sort((a, b) => a - b);
+  let txt = '已选 ' + picks.length + ' 个' + (picks.length ? '：' + picks.join(' / ') : '');
+  if (picks.length >= 2) {
+    const rg = stats.regions[picks.join('/')];
+    if (rg && rg.att) txt += ' ｜ 该组合历史命中率 ' + Math.round(rg.hit / rg.att * 100) + '%（共 ' + rg.att + ' 镖）';
+    else txt += ' ｜ 该组合还没练过';
+  }
+  document.getElementById('regionHint').textContent = txt;
+}
+
 function renderRegionPicker() {
   const box = document.getElementById('regionPicker');
   box.innerHTML = '';
   for (let v = 1; v <= 20; v++) {
     const b = document.createElement('button');
-    b.textContent = v;
+    const rate = aimRate(v);
+    b.innerHTML = v + '<small>' + (rate === null ? '–' : rate + '%') + '</small>';
     if (setupRegionPicks.includes(v)) b.classList.add('on');
     b.onclick = () => {
       const i = setupRegionPicks.indexOf(v);
       if (i >= 0) setupRegionPicks.splice(i, 1);
       else { if (setupRegionPicks.length >= 4) { alert('最多选 4 个数字'); return; } setupRegionPicks.push(v); }
       renderRegionPicker();
-      document.getElementById('regionHint').textContent = '已选 ' + setupRegionPicks.length + ' 个' +
-        (setupRegionPicks.length ? '：' + setupRegionPicks.slice().sort((a, b) => a - b).join(' / ') : '');
     };
     box.appendChild(b);
   }
+  updateRegionHint();
 }
 
 function playerCount() { return setupX01 === 'practice' ? 1 : setupPlayers; }
@@ -714,8 +733,8 @@ function startGame() {
       names.push(v || (setupX01 === 'practice' ? '我' : '玩家' + (i + 1)));
     }
     state = defaultState(names, setupScore, setupX01);
-  } else if (setupMode === 'region' && setupRegionPicks.length < 3) {
-    alert('请至少选择 3 个数字');
+  } else if (setupMode === 'region' && setupRegionPicks.length < 2) {
+    alert('请至少选择 2 个数字');
     return;
   } else {
     state = defaultDrill(setupMode);
@@ -1159,6 +1178,11 @@ function finishDrill() {
     better = (old) => !old || metric > old.v;
     resultText = state.dartsTotal + ' 镖命中区域 ' + metric + ' 次（' + Math.round(metric / state.dartsTotal * 100) + '%）';
     unit = metric + '/' + state.dartsTotal;
+    // 按数字组合累积命中率（选数字页会显示）
+    const rKey = regionKey(state.picks);
+    const rg = stats.regions[rKey] || (stats.regions[rKey] = { att: 0, hit: 0 });
+    rg.att += state.dartsTotal;
+    rg.hit += metric;
   } else if (state.mode === 'checkout') {
     pbKey = 'checkout_' + state.range;
     metric = state.bestStreak;                 // 最长连收
