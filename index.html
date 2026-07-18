@@ -119,6 +119,13 @@
   .pb-item .pi-n { font-size: 13px; }
   .pb-item .pi-v { font-size: 14px; font-weight: 700; color: var(--gold); }
   .pb-item .pi-d { font-size: 10px; color: var(--muted); }
+  .rg-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .rg-l { min-width: 72px; font-size: 13px; font-weight: 700; }
+  .rg-l small { display: block; font-size: 10px; font-weight: 400; color: var(--muted); }
+  .rg-bar { flex: 1; height: 14px; background: #131f29; border-radius: 4px; overflow: hidden; }
+  .rg-bar i { display: block; height: 100%; background: linear-gradient(90deg, #2563a8, var(--green)); border-radius: 4px; }
+  .rg-v { font-size: 12px; color: var(--muted); min-width: 80px; text-align: right; }
+  .rg-v b { color: var(--text); font-size: 13px; }
 
   /* ===== 游戏页 ===== */
   #game { display: flex; flex-direction: column; gap: 8px; flex: 1; padding-top: 8px; }
@@ -392,6 +399,10 @@
     <div class="chart-card" id="pbCard">
       <h3>🏆 个人最佳纪录</h3>
       <div class="pb-list" id="pbList"></div>
+    </div>
+    <div class="chart-card hidden" id="regionCard">
+      <h3>🎯 区域练习 · 各组合命中率</h3>
+      <div id="regionRows"></div>
     </div>
     <div class="stat-summary" id="statSummary"></div>
     <div class="chart-card">
@@ -1183,6 +1194,7 @@ function finishDrill() {
     const rg = stats.regions[rKey] || (stats.regions[rKey] = { att: 0, hit: 0 });
     rg.att += state.dartsTotal;
     rg.hit += metric;
+    rg.last = Date.now();
   } else if (state.mode === 'checkout') {
     pbKey = 'checkout_' + state.range;
     metric = state.bestStreak;                 // 最长连收
@@ -1342,9 +1354,32 @@ function renderPBList() {
   });
 }
 
+function renderRegionStats() {
+  const card = document.getElementById('regionCard');
+  const rowsEl = document.getElementById('regionRows');
+  const keys = Object.keys(stats.regions || {});
+  if (!keys.length) { card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  rowsEl.innerHTML = '';
+  keys
+    .map(k => ({ k, ...stats.regions[k] }))
+    .sort((a, b) => b.att - a.att)
+    .forEach(r => {
+      const pct = r.att ? Math.round(r.hit / r.att * 100) : 0;
+      const row = document.createElement('div');
+      row.className = 'rg-row';
+      row.innerHTML = `
+        <div class="rg-l">${r.k}${r.last ? '<small>' + fmtDate(r.last).split(' ')[0] + '</small>' : ''}</div>
+        <div class="rg-bar"><i style="width:${pct}%"></i></div>
+        <div class="rg-v"><b>${pct}%</b> · ${r.hit}/${r.att}镖</div>`;
+      rowsEl.appendChild(row);
+    });
+}
+
 function renderStats() {
   renderAdvice();
   renderPBList();
+  renderRegionStats();
   const turns = stats.turns;
 
   // 概览
